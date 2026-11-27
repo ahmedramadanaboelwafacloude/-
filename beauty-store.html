@@ -1,0 +1,343 @@
+<title>Beauty Store</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@600&display=swap">
+<style>
+/* Layout: sticky header with search + cart; compact intro; filter bar; responsive product grid; cart drawer from the inline-end edge. */
+:root {
+  --bg: #fbf6f7;
+  --surface: #ffffff;
+  --ink: #2b1620;
+  --muted: #7a6670;
+  --line: #ecdfe3;
+  --accent: #b0245a;
+  --accent-ink: #ffffff;
+  --soft: #f6e4ea;
+  --ok: #1f7a4d;
+  --font-body: "Cairo", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-logo: "Reem Kufi", "Cairo", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1015; --surface: #261820; --ink: #f6e9ee; --muted: #b59ba6;
+    --line: #3b2831; --accent: #e8628f; --accent-ink: #25101a; --soft: #34202a; --ok: #5fd39a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1015; --surface: #261820; --ink: #f6e9ee; --muted: #b59ba6;
+  --line: #3b2831; --accent: #e8628f; --accent-ink: #25101a; --soft: #34202a; --ok: #5fd39a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: var(--bg);
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.bar { display: flex; align-items: center; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
+.logo { font-family: var(--font-logo); font-size: 1.6rem; color: var(--accent); margin: 0; letter-spacing: .5px; white-space: nowrap; }
+.search { flex: 1 1 220px; min-width: 0; position: relative; }
+.search input {
+  width: 100%; padding: 10px 40px 10px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.search svg { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search input { padding-inline-start: 40px; padding-inline-end: 14px; }
+.cart-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700;
+}
+.cart-btn .count {
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent-ink); color: var(--accent);
+  font-size: .8rem; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums;
+}
+
+.intro { padding-block: 28px 8px; }
+.intro h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 4.5vw, 2.3rem); line-height: 1.25; text-wrap: balance; }
+.intro p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.filters { display: flex; flex-direction: column; gap: 14px; padding-block: 18px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.chip {
+  flex: 0 0 auto; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); font-weight: 600;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+.control { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.control label { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.control output { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 5.5ch; }
+input[type="range"] { accent-color: var(--accent); width: 170px; max-width: 100%; }
+select { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.result-count { margin-inline-start: auto; color: var(--muted); font-size: .9rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.thumb { aspect-ratio: 1 / 1; max-width: 100%; display: grid; place-items: center; background: color-mix(in srgb, var(--tint) 20%, var(--surface)); }
+.thumb svg { width: 62%; height: 62%; }
+.info { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cat { font-size: .75rem; letter-spacing: .04em; color: var(--accent); font-weight: 700; }
+.info h3 { margin: 0; font-size: 1.02rem; line-height: 1.4; }
+.info p { margin: 0; font-size: .88rem; color: var(--muted); flex: 1; }
+.buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.price { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.price small { font-weight: 600; color: var(--muted); font-size: .75rem; }
+.add { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; }
+.add:hover { background: var(--accent); color: var(--accent-ink); }
+.empty { text-align: center; padding: 56px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: 16px; }
+
+.scrim { position: fixed; inset: 0; background: rgba(20, 8, 14, .5); z-index: 40; }
+.drawer {
+  position: fixed; z-index: 50; inset-block: 0; inset-inline-end: 0; width: min(400px, 100%);
+  background: var(--surface); border-inline-start: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.drawer header { position: static; background: transparent; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.drawer h2 { margin: 0; font-size: 1.15rem; }
+.close { border: 0; background: var(--soft); width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
+.lines { flex: 1; overflow-y: auto; padding: 4px 16px; display: flex; flex-direction: column; gap: 12px; }
+.line { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.line .mini { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--tint) 20%, var(--surface)); }
+.line .mini svg { width: 70%; height: 70%; }
+.line b { display: block; font-size: .92rem; line-height: 1.35; }
+.line .each { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.qty { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+.qty button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.qty span { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.rm { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: .8rem; }
+.foot { padding: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.total { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.checkout { padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.note { margin: 0; font-size: .85rem; color: var(--muted); min-height: 1.3em; }
+.toast {
+  position: fixed; z-index: 60; inset-inline: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 32px);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600;
+}
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .info { padding: 10px; }
+  .info p { display: none; }
+  .add { padding: 7px 10px; }
+  .result-count { margin-inline-start: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .15s ease; }
+  .card:hover { transform: translateY(-3px); }
+}
+</style>
+
+<div dir="rtl" lang="ar">
+  <header>
+    <div class="wrap bar">
+      <h1 class="logo">Beauty Store</h1>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ابحثي عن منتج بالاسم" aria-label="بحث عن منتج">
+      </div>
+      <button class="cart-btn" id="openCart" aria-label="فتح سلة التسوق">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>
+        السلة <span class="count" id="count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h2>منتجات التجميل والعناية في مكان واحد</h2>
+      <p>مكياج وعناية بالبشرة والشعر وعطور. ابحثي بالاسم، رتّبي حسب السعر، وأضيفي ما يعجبك إلى السلة.</p>
+    </section>
+
+    <section class="filters" aria-label="تصفية المنتجات">
+      <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+      <div class="controls">
+        <div class="control">
+          <label for="price">أقصى سعر</label>
+          <input id="price" type="range" min="100" max="1500" step="50" value="1500">
+          <output id="priceOut" for="price">1500 ج.م</output>
+        </div>
+        <div class="control">
+          <label for="sort">الترتيب</label>
+          <select id="sort">
+            <option value="def">الافتراضي</option>
+            <option value="asc">السعر: الأقل أولاً</option>
+            <option value="desc">السعر: الأعلى أولاً</option>
+          </select>
+        </div>
+        <div class="result-count" id="resultCount" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="grid" id="grid" aria-label="المنتجات"></section>
+    <div class="empty" id="empty" hidden>لا توجد منتجات مطابقة. جرّبي اسماً آخر أو ارفعي حد السعر.</div>
+  </main>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" hidden role="dialog" aria-label="سلة التسوق">
+    <header>
+      <h2>سلة التسوق</h2>
+      <button class="close" id="closeCart" aria-label="إغلاق السلة">×</button>
+    </header>
+    <div class="lines" id="lines"></div>
+    <div class="foot">
+      <div class="total"><span>الإجمالي</span><span id="total">0 ج.م</span></div>
+      <button class="checkout" id="checkout">إتمام الطلب</button>
+      <p class="note" id="note"></p>
+    </div>
+  </aside>
+  <div class="toast" id="toast" hidden role="status"></div>
+</div>
+
+<script>
+(function () {
+  var CATS = [
+    { id: "all", label: "الكل" },
+    { id: "makeup", label: "المكياج" },
+    { id: "skin", label: "العناية بالبشرة" },
+    { id: "hair", label: "العناية بالشعر" },
+    { id: "perfume", label: "العطور" }
+  ];
+  var CAT_LABEL = { makeup: "مكياج", skin: "عناية بالبشرة", hair: "عناية بالشعر", perfume: "عطور" };
+
+  var PRODUCTS = [
+    { id: 1,  name: "أحمر شفاه مات روز", cat: "makeup", price: 250, type: "lipstick", color: "#c2406b", desc: "لون وردي ناعم يدوم حتى ٨ ساعات." },
+    { id: 2,  name: "أحمر شفاه نبيذي", cat: "makeup", price: 270, type: "lipstick", color: "#7a1f3d", desc: "درجة عميقة بلمسة كريمية مرطبة." },
+    { id: 3,  name: "باليت ظلال ٩ ألوان", cat: "makeup", price: 480, type: "palette", color: "#b5734a", desc: "ألوان دافئة بين المات واللامع." },
+    { id: 4,  name: "ماسكارا لحجم أكبر", cat: "makeup", price: 220, type: "mascara", color: "#3a2a33", desc: "فرشاة مرنة تفصل الرموش وتكثفها." },
+    { id: 5,  name: "كريم أساس بغطاء متوسط", cat: "makeup", price: 390, type: "bottle", color: "#d9a27c", desc: "ملمس خفيف ومظهر طبيعي طوال اليوم." },
+    { id: 6,  name: "سيروم فيتامين سي", cat: "skin", price: 520, type: "dropper", color: "#f0a43a", desc: "يساعد على توحيد لون البشرة وإشراقها." },
+    { id: 7,  name: "كريم مرطب بحمض الهيالورونيك", cat: "skin", price: 340, type: "jar", color: "#6fb7c9", desc: "ترطيب يدوم ٢٤ ساعة للبشرة الجافة." },
+    { id: 8,  name: "غسول وجه لطيف", cat: "skin", price: 180, type: "tube", color: "#7cc3a0", desc: "ينظف المسام دون أن يجفف البشرة." },
+    { id: 9,  name: "واقي شمس SPF 50", cat: "skin", price: 310, type: "tube", color: "#f2c94c", desc: "حماية واسعة الطيف بملمس غير دهني." },
+    { id: 10, name: "ماسك طين للمسام", cat: "skin", price: 150, type: "jar", color: "#9a8070", desc: "يمتص الزيوت الزائدة ويصفي البشرة." },
+    { id: 11, name: "شامبو بالكيراتين", cat: "hair", price: 210, type: "pump", color: "#8f6fc4", desc: "يقوي الشعر التالف ويقلل التقصف." },
+    { id: 12, name: "ماسك شعر بزيت الأرجان", cat: "hair", price: 280, type: "jar", color: "#c98f3d", desc: "تغذية عميقة تمنح اللمعان والنعومة." },
+    { id: 13, name: "سيروم شعر ضد التقصف", cat: "hair", price: 240, type: "dropper", color: "#5aa0c8", desc: "خفيف يحمي أطراف الشعر من الحرارة." },
+    { id: 14, name: "عطر ورد وعنبر", cat: "perfume", price: 1250, type: "perfume", color: "#c2406b", desc: "افتتاحية زهرية تنتهي بقاعدة عنبرية دافئة." },
+    { id: 15, name: "عطر فانيليا ومسك", cat: "perfume", price: 980, type: "perfume", color: "#d8a35d", desc: "رائحة ناعمة هادئة تناسب الاستخدام اليومي." },
+    { id: 16, name: "بخاخ جسم منعش", cat: "perfume", price: 160, type: "pump", color: "#58b6a6", desc: "رذاذ خفيف بلمسة حمضيات للصيف." }
+  ];
+
+  var SHAPES = {
+    lipstick: function (c) { return '<rect x="38" y="62" width="44" height="40" rx="5" fill="#3a2a33"/><rect x="42" y="50" width="36" height="14" fill="#a9a1a5"/><path d="M44 50V30q16-14 32 0v20z" fill="' + c + '"/>'; },
+    palette:  function (c) { return '<rect x="14" y="30" width="92" height="60" rx="9" fill="#3a2a33"/><circle cx="36" cy="52" r="10" fill="' + c + '"/><circle cx="60" cy="52" r="10" fill="#e7c9b0"/><circle cx="84" cy="52" r="10" fill="#8a4b3a"/><circle cx="36" cy="74" r="10" fill="#d99aa8"/><circle cx="60" cy="74" r="10" fill="#4a3340"/><circle cx="84" cy="74" r="10" fill="#c7a06a"/>'; },
+    mascara:  function (c) { return '<rect x="50" y="10" width="20" height="30" rx="4" fill="' + c + '"/><rect x="45" y="40" width="30" height="64" rx="6" fill="#3a2a33"/><rect x="45" y="70" width="30" height="8" fill="' + c + '" opacity=".75"/>'; },
+    bottle:   function (c) { return '<rect x="50" y="14" width="20" height="16" rx="3" fill="#3a2a33"/><rect x="54" y="30" width="12" height="10" fill="#a9a1a5"/><rect x="36" y="40" width="48" height="66" rx="10" fill="' + c + '"/><rect x="44" y="60" width="32" height="22" rx="3" fill="#fff" opacity=".55"/>'; },
+    dropper:  function (c) { return '<ellipse cx="60" cy="16" rx="11" ry="10" fill="#3a2a33"/><rect x="52" y="24" width="16" height="14" fill="#a9a1a5"/><rect x="38" y="38" width="44" height="68" rx="10" fill="' + c + '"/><rect x="46" y="62" width="28" height="20" rx="3" fill="#fff" opacity=".55"/>'; },
+    jar:      function (c) { return '<rect x="26" y="34" width="68" height="16" rx="5" fill="#3a2a33"/><rect x="30" y="50" width="60" height="50" rx="10" fill="' + c + '"/><rect x="40" y="64" width="40" height="20" rx="3" fill="#fff" opacity=".55"/>'; },
+    tube:     function (c) { return '<path d="M42 18h36l4 78H38z" fill="' + c + '"/><rect x="38" y="96" width="44" height="10" rx="2" fill="#3a2a33"/><rect x="46" y="48" width="28" height="22" rx="3" fill="#fff" opacity=".55"/>'; },
+    pump:     function (c) { return '<rect x="52" y="8" width="26" height="8" rx="3" fill="#3a2a33"/><rect x="58" y="16" width="8" height="18" fill="#a9a1a5"/><rect x="36" y="34" width="48" height="72" rx="11" fill="' + c + '"/><rect x="44" y="58" width="32" height="24" rx="3" fill="#fff" opacity=".55"/>'; },
+    perfume:  function (c) { return '<rect x="48" y="10" width="24" height="18" rx="3" fill="#3a2a33"/><rect x="55" y="28" width="10" height="8" fill="#a9a1a5"/><rect x="28" y="36" width="64" height="68" rx="12" fill="' + c + '" opacity=".92"/><rect x="38" y="52" width="44" height="30" rx="4" fill="#fff" opacity=".5"/>'; }
+  };
+  function art(p) { return '<svg viewBox="0 0 120 120" aria-hidden="true">' + SHAPES[p.type](p.color) + '</svg>'; }
+
+  var state = { cat: "all", q: "", max: 1500, sort: "def", cart: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("ar-EG");
+  function money(n) { return nf.format(n) + " ج.م"; }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem("beauty-cart") || "{}");
+    if (saved && typeof saved === "object") state.cart = saved;
+  } catch (e) {}
+  function persist() { try { localStorage.setItem("beauty-cart", JSON.stringify(state.cart)); } catch (e) {} }
+
+  function renderChips() {
+    $("chips").innerHTML = CATS.map(function (c) {
+      return '<button class="chip" data-cat="' + c.id + '" aria-pressed="' + (state.cat === c.id) + '">' + c.label + '</button>';
+    }).join("");
+  }
+
+  function renderGrid() {
+    var q = state.q.trim().toLowerCase();
+    var list = PRODUCTS.filter(function (p) {
+      return (state.cat === "all" || p.cat === state.cat) && p.price <= state.max && (!q || p.name.toLowerCase().indexOf(q) !== -1);
+    });
+    if (state.sort === "asc") list.sort(function (a, b) { return a.price - b.price; });
+    if (state.sort === "desc") list.sort(function (a, b) { return b.price - a.price; });
+    $("grid").innerHTML = list.map(function (p) {
+      return '<article class="card" style="--tint:' + p.color + '">' +
+        '<div class="thumb">' + art(p) + '</div>' +
+        '<div class="info"><span class="cat">' + CAT_LABEL[p.cat] + '</span><h3>' + p.name + '</h3><p>' + p.desc + '</p>' +
+        '<div class="buy"><span class="price">' + nf.format(p.price) + ' <small>ج.م</small></span>' +
+        '<button class="add" data-add="' + p.id + '">أضف للسلة</button></div></div></article>';
+    }).join("");
+    $("empty").hidden = list.length > 0;
+    $("resultCount").textContent = nf.format(list.length) + " منتج";
+  }
+
+  function byId(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
+
+  function renderCart() {
+    var ids = Object.keys(state.cart).map(Number).filter(function (id) { return byId(id) && state.cart[id] > 0; });
+    var total = 0, count = 0;
+    ids.forEach(function (id) { total += byId(id).price * state.cart[id]; count += state.cart[id]; });
+    $("count").textContent = nf.format(count);
+    $("total").textContent = money(total);
+    $("checkout").disabled = ids.length === 0;
+    $("checkout").style.opacity = ids.length ? "1" : ".5";
+    $("lines").innerHTML = ids.length ? ids.map(function (id) {
+      var p = byId(id), n = state.cart[id];
+      return '<div class="line" style="--tint:' + p.color + '"><div class="mini">' + art(p) + '</div>' +
+        '<div><b>' + p.name + '</b><span class="each">' + money(p.price) + ' للقطعة</span>' +
+        '<div class="qty"><button data-dec="' + id + '" aria-label="تقليل الكمية">−</button><span>' + nf.format(n) + '</span><button data-inc="' + id + '" aria-label="زيادة الكمية">+</button></div></div>' +
+        '<button class="rm" data-rm="' + id + '">حذف</button></div>';
+    }).join("") : '<div class="empty" style="margin-top:16px">السلة فارغة. أضيفي منتجاً من القائمة.</div>';
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 1600);
+  }
+  function setCart(id, n) {
+    if (n <= 0) delete state.cart[id]; else state.cart[id] = n;
+    persist(); renderCart();
+  }
+  function openCart(open) {
+    $("drawer").hidden = !open; $("scrim").hidden = !open;
+    if (open) $("closeCart").focus(); else $("openCart").focus();
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.cat) { state.cat = t.dataset.cat; renderChips(); renderGrid(); }
+    else if (t.dataset.add) { var id = +t.dataset.add; setCart(id, (state.cart[id] || 0) + 1); toast("تمت الإضافة: " + byId(id).name); }
+    else if (t.dataset.inc) { var i = +t.dataset.inc; setCart(i, (state.cart[i] || 0) + 1); }
+    else if (t.dataset.dec) { var d = +t.dataset.dec; setCart(d, (state.cart[d] || 0) - 1); }
+    else if (t.dataset.rm) { setCart(+t.dataset.rm, 0); }
+  });
+  $("openCart").addEventListener("click", function () { openCart(true); });
+  $("closeCart").addEventListener("click", function () { openCart(false); });
+  $("scrim").addEventListener("click", function () { openCart(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("drawer").hidden) openCart(false); });
+  $("q").addEventListener("input", function (e) { state.q = e.target.value; renderGrid(); });
+  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+  $("price").addEventListener("input", function (e) {
+    state.max = +e.target.value; $("priceOut").textContent = nf.format(state.max) + " ج.م"; renderGrid();
+  });
+  $("checkout").addEventListener("click", function () {
+    $("note").textContent = "هذه نسخة عرض: إتمام الدفع غير مفعّل بعد. يمكن ربطه ببوابة دفع لاحقاً.";
+  });
+
+  $("priceOut").textContent = nf.format(state.max) + " ج.م";
+  renderChips(); renderGrid(); renderCart();
+})();
+</script>
